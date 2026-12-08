@@ -2,9 +2,9 @@ name: 签到
 on:
   workflow_dispatch:
   schedule:
-    - cron: '10 17 * * *'
+    - cron: '37 16 * * *'
 permissions:
-  contents: read
+  contents: write
   actions: write
 jobs:
   run:
@@ -13,6 +13,8 @@ jobs:
     steps:
       - name: 检出仓库
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: 创建 Node 环境
         uses: actions/setup-node@v4
         with:
@@ -55,3 +57,11 @@ jobs:
           MAIL_USER: ${{ secrets.MAIL_USER }}
           MAIL_PASS: ${{ secrets.MAIL_PASS }}
           MAIL_TO: ${{ secrets.MAIL_TO }}
+      - name: 自动保活提交
+        if: always()
+        run: |
+          git config --local user.name "TKsatty"
+          git config --local user.email "TKsatty@users.noreply.github.com"
+          git commit --allow-empty -m "chore: 自动保活提交 $(date -u '+%Y-%m-%d %H:%M') UTC [skip ci]"
+          git remote set-url origin https://x-access-token:${{ secrets.PAT }}@github.com/${{ github.repository }}
+          git push origin HEAD:${{ github.ref_name }}
